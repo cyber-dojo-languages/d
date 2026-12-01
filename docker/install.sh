@@ -4,20 +4,22 @@
 # releases. LDC publishes a linux tarball for both x86_64 and aarch64 with
 # every release, and tracks the newest D frontend.
 #
-# github redirects the releases/latest URL to the tag of the newest release,
-# so the version is read from where it is redirected to. That asks nothing of
-# the API, which rate limits by IP and would make a build depend on how busy
-# the runner's neighbours had been.
+# The newest release is the highest vX.Y.Z tag, so betas, whose tags carry a
+# suffix, are left out. It is not github's releases/latest, which names
+# whichever release was published last, so a patch to an older line would
+# win. The tags are read with git, which asks nothing of the API, since that
+# rate limits by IP and would make a build depend on how busy the runner's
+# neighbours had been.
 
 apt-get update
-apt-get install --yes --no-install-recommends curl ca-certificates xz-utils
+apt-get install --yes --no-install-recommends curl ca-certificates git xz-utils
 
-readonly LATEST_URL=$(curl --silent --output /dev/null \
-  --write-out '%{redirect_url}' \
-  https://github.com/ldc-developers/ldc/releases/latest)
+readonly LDC_TAG=$(git ls-remote --tags --refs https://github.com/ldc-developers/ldc.git \
+  | sed --quiet 's|.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' \
+  | sort --version-sort \
+  | tail -n 1)
 
 # The tag carries a leading v that the tarball's name does not.
-readonly LDC_TAG="${LATEST_URL##*/tag/}"
 readonly LDC_VERSION="${LDC_TAG#v}"
 
 if [ -z "${LDC_VERSION}" ]; then
