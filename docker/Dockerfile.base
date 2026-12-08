@@ -1,4 +1,4 @@
-FROM ghcr.io/cyber-dojo-languages/ubuntu-build-essential-26-04:56c28d7
+FROM ghcr.io/cyber-dojo-languages/ubuntu-build-essential-26-04:f479ac3@sha256:228d42ff1a2c78823bceca32d90a218158e551537e059a3aadcc4574155f35bc
 LABEL maintainer=jon@jaggersoft.com
 
 COPY install.sh .
